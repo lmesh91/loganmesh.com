@@ -1,11 +1,13 @@
 ---
 title: "LeanTeX"
-status: "active"
+status: "superseded"
 description: "Convert proofs written in Lean 4 to natural language."
 tags: ["project", "lean", "theorem-proving", "natural-language"]
-featured: true
+featured: false
 draft: false
 ---
+
+> LeanTeX has been superseded by [Distill](/projects/distill/), which carries its idea of turning Lean proofs into English forward.
 
 ![alt text](https://github.com/lmesh91/LeanTeX/raw/main/img/LeanTeX.png "LeanTeX")
 

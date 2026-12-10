@@ -1,0 +1,118 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+\usepackage{fontawesome5}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.2em, itemsep=2pt, topsep=2pt}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\vspace{-0.15em}\titlerule]
+\titlespacing*{\section}{0pt}{0.55em}{0.35em}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{0.1em}
+  \begin{tabularx}{\textwidth}{@{}Xr@{}}
+    \textbf{#1} & #2 \\
+    \textit{#3} & \textit{#4} \\
+  \end{tabularx}
+}
+
+\newcommand{\resumeSubsubheading}[2]{
+  \vspace{0.1em}
+  \begin{tabularx}{\textwidth}{@{}Xr@{}}
+    \textit{#1} & \textit{#2} \\
+  \end{tabularx}
+}
+
+\begin{document}
+
+% Web version: the phone number is left out because this PDF is public.
+\begin{center}
+    {\LARGE \textbf{Logan Mesh}} \\
+    \vspace{4pt}
+    \faEnvelope\enspace
+    \href{mailto:loganmesh91@gmail.com}{loganmesh91@gmail.com}
+    \;\textbar\;
+    \faLinkedin\enspace
+    \href{https://linkedin.com/in/lmesh}{linkedin.com/in/lmesh}
+    \;\textbar\;
+    \faGlobe\enspace
+    \href{https://loganmesh.com}{loganmesh.com}
+\end{center}
+
+\section*{Education}
+\resumeSubheading
+  {University of Florida}{Gainesville, FL}
+  {B.S. in Mathematics, B.S. in Computer Science}{Expected May 2029}
+\begin{itemize}
+    \item 4.0 GPA, Dean's List, President's Honor Roll
+  \item Relevant Courses: Introduction to Combinatorics 2, Linear Algebra, Data Structures and Algorithms
+\end{itemize}
+
+\section*{Experience}
+
+\resumeSubheading
+  {Bloomberg}{New York, NY / Princeton, NJ}
+  {Software Engineer Intern, Engineering Core Products -- Fixed Income Discoverability}{June 2026 -- August 2026}
+\begin{itemize}
+    \item Designed and developed manual update and automated retry systems for a fixed income corporate action ETL pipeline to improve resiliency and reduce maintenance time for developers.
+    \item Built and deployed an intuitive React/TypeScript interface used by engineers to manually update corporate action documents.
+    \item Implemented the supporting Python service and Kafka consumer, normalizing update notifications and enriching missing fields from an internal SQL database or upstream APIs before downstream processing.
+    \item Designed and implemented a pipeline-wide automated retry system, routing failed Kafka messages through tiered delay topics to preserve processing order without repeatedly consuming deferred messages.
+    \item Wrote detailed unit and end-to-end testing workflows as well as automated tools to validate code pre- and post-deployment.
+\end{itemize}
+\resumeSubsubheading
+  {Software Engineer Intern, Engineering ICSA -- Travel and Expenses}{June 2025 -- August 2025}
+\begin{itemize}
+    \item Implemented and productionized a full-stack workflow for employees to add manual exceptions for specific vendors within a transaction categorization system.
+    \item Fine-tuned and benchmarked a Python NLP classifier to automatically categorize credit card transactions based on vendor information, achieving above 75\% accuracy.
+\end{itemize}
+
+\resumeSubsubheading
+  {Software Engineer Intern, Engineering Data Technologies -- Crowdsourcing}{February 2025 -- May 2025}
+\begin{itemize}
+    \item Integrated a chatbot into an internal application for importing structured data from PDF documents.
+\end{itemize}
+
+
+\section*{Awards and Competitions}
+\begin{itemize}
+    \item William Lowell Putnam Mathematical Competition, 2025 -- 24/120, top 15\% nationally
+    \item SCUDEM X 2025 -- Outstanding Award
+    \item Gator Quant Hacks 2026 -- 1st Place, Quantitative Puzzles
+    \item MathWorks Math Modeling Challenge, 2024 -- Semifinalist, \$1500 prize
+\end{itemize}
+
+\section*{Projects}
+\resumeSubheading
+  {LeanTeX \,|\, \href{https://github.com/lmesh91/LeanTeX}{\textit{GitHub Link}}}{}
+  {Formal Proof-to-\LaTeX{} Tool (C++)}{December 2025 -- Present}
+\begin{itemize}
+    \item Implemented core stages of a C++ pipeline that parses Lean 4 elaboration data into a custom typed intermediate representation, resolving free and bound variables across nested proof expressions.
+    \item Built type-inference and context-sensitive translation systems that transform propositional proof terms into readable mathematical prose and complete \LaTeX{} theorem documents.
+\end{itemize}
+
+
+\resumeSubheading
+  {Cryptid}{}
+  {Mod for Balatro (Lua)}{March 2024 -- April 2025}
+\begin{itemize}
+    \item Led development of a Balatro mod that surpassed 200,000 downloads, built a 25,000-member online community, and attracted millions of views across online content.
+\end{itemize}
+
+\section*{Skills}
+\textbf{Languages:} C++, Python, Rust, SQL, Lean, TypeScript/JavaScript, Lua
+
+\textbf{Technologies:} Kafka, React, Avro, \LaTeX{}, Git, Linux
+
+\end{document}

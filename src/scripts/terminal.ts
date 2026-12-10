@@ -194,6 +194,7 @@ function renderCommandPalette(): void {
     [
       cmdButton("help"),
       cmdButton("about"),
+      cmdButton("resume"),
       cmdButton("projects"),
       cmdButton("blog"),
       cmdButton("contact"),
@@ -210,6 +211,7 @@ function help(): void {
   const rows = [
     ["help", "show this command list"],
     ["about", "print a message about myself"],
+    ["resume", "open my resume (PDF)"],
     ["projects", "list project entries"],
     ["blog", "list blog post entries"],
     ["open [slug]", "open a project or blog page"],
@@ -235,87 +237,157 @@ function help(): void {
   scrollBottom();
 }
 
-function about(): void {
-  if (isMobileTerminal()) {
-    aboutMobile();
-    return;
-  }
+const RESUME_URL = "/resume.pdf";
 
-  line(`${color("#", "faint")} ${color("Logan Mesh", "yellow")}`);
-  line(`${color("role", "cyan")}         SWE Intern @ ${color("Bloomberg", "white")} | Math + CS @ ${color("UF", "orange")}`);
-  line(`${color("interests", "cyan")}    Software engineering, quant dev & research, mathematics`);
-  line(`${color("contact", "cyan")}      ${link("mailto:loganmesh91@gmail.com", "loganmesh91@gmail.com")}  ${link("https://github.com/lmesh91", "github.com/lmesh91")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin.com/in/lmesh")}`);
-  line("");
+type ResumeEntry = {
+  label: string;
+  text: string;
+  bullets?: string[];
+};
 
-  line(`${color("##", "faint")} ${color("Summary", "yellow")}`);
-  line("I am a sophomore seeking a math and computer science degree at the University of Florida.");
-  line("I love working on interesting problems at the intersection of math, computing, and/or finance.");
-  line("");
+type ResumeSection = {
+  title: string;
+  entries: ResumeEntry[];
+};
 
-  line(`${color("##", "faint")} ${color("Education", "yellow")}`);
-  line(`${color("University of Florida", "cyan")}  Class of 2029, Math + CS double major`);
-  line(`${color("Honors", "cyan")}                 4.0 GPA, Dean's List, President's Honor Roll`);
-  line("");
+// Mirrors the PDF built from resume/resume.tex. Keep the two in sync.
+const resumeSections: ResumeSection[] = [
+  {
+    title: "Education",
+    entries: [
+      { label: "University of Florida", text: "B.S. in Mathematics, B.S. in Computer Science, expected May 2029" },
+      { label: "Honors", text: "4.0 GPA, Dean's List, President's Honor Roll" },
+      { label: "Courses", text: "Introduction to Combinatorics 2, Linear Algebra, Data Structures and Algorithms" },
+    ],
+  },
+  {
+    title: "Experience",
+    entries: [
+      {
+        label: "Bloomberg",
+        text: "Software Engineer Intern, Engineering Core Products – Fixed Income Discoverability (June 2026 – August 2026, New York, NY / Princeton, NJ)",
+        bullets: [
+          "Designed and developed manual update and automated retry systems for a fixed income corporate action ETL pipeline to improve resiliency and reduce maintenance time for developers.",
+          "Built and deployed an intuitive React/TypeScript interface used by engineers to manually update corporate action documents.",
+          "Implemented the supporting Python service and Kafka consumer, normalizing update notifications and enriching missing fields from an internal SQL database or upstream APIs before downstream processing.",
+          "Designed and implemented a pipeline-wide automated retry system, routing failed Kafka messages through tiered delay topics to preserve processing order without repeatedly consuming deferred messages.",
+          "Wrote detailed unit and end-to-end testing workflows as well as automated tools to validate code pre- and post-deployment.",
+        ],
+      },
+      {
+        label: "Bloomberg",
+        text: "Software Engineer Intern, Engineering ICSA – Travel and Expenses (June 2025 – August 2025)",
+        bullets: [
+          "Implemented and productionized a full-stack workflow for employees to add manual exceptions for specific vendors within a transaction categorization system.",
+          "Fine-tuned and benchmarked a Python NLP classifier to automatically categorize credit card transactions based on vendor information, achieving above 75% accuracy.",
+        ],
+      },
+      {
+        label: "Bloomberg",
+        text: "Software Engineer Intern, Engineering Data Technologies – Crowdsourcing (February 2025 – May 2025)",
+        bullets: ["Integrated a chatbot into an internal application for importing structured data from PDF documents."],
+      },
+    ],
+  },
+  {
+    title: "Awards",
+    entries: [
+      { label: "Putnam 2025", text: "24/120, top 15% nationally" },
+      { label: "SCUDEM X 2025", text: "Outstanding Award" },
+      { label: "Gator Quant Hacks 2026", text: "1st Place, Quantitative Puzzles" },
+      { label: "M3 Challenge 2024", text: "MathWorks Math Modeling Challenge Semifinalist, $1500 prize" },
+    ],
+  },
+];
 
-  line(`${color("##", "faint")} ${color("Experience", "yellow")}`);
-  line(`${color("Bloomberg", "cyan")}              Software Engineering Intern, New York City`);
-  line("Professional software engineering in a high-throughput financial technology environment.");
-  line("");
+const resumeProjects: { slug?: string; label: string; text: string }[] = [
+  { slug: "distill", label: "Distill", text: "Learn to write proofs in Lean, with your code translated into English as you go." },
+  { slug: "leantex", label: "LeanTeX", text: "Earlier Lean 4 to natural language tool, superseded by Distill." },
+  {
+    label: "Cryptid",
+    text: "Balatro mod (Lua) with over 200,000 downloads and a 25,000-member online community.",
+  },
+];
 
-  line(`${color("##", "faint")} ${color("Awards", "yellow")}`);
-  line(`${color("Putnam", "cyan")}                 24 / 120, top 14% of participants`);
-  line(`${color("SCUDEM X", "cyan")}               Outstanding Prize Winner team`);
-  line(`${color("M3 Challenge", "cyan")}           Semifinalist team, top 2% of 655 US/UK teams`);
-  line("");
+const resumeSkills: [string, string][] = [
+  ["Languages", "C++, Python, Rust, SQL, Lean, TypeScript/JavaScript, Lua"],
+  ["Technologies", "Kafka, React, Avro, LaTeX, Git, Linux"],
+];
 
-  line(`${color("##", "faint")} ${color("Projects", "yellow")}`);
-  line(`${link("/projects/leantex", "LeanTeX")}                Convert proofs written in Lean 4 to natural language.`);
-  line("");
+const LABEL_WIDTH = 24;
 
-  line(`${color("See more:", "green")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
+function projectLabel(project: { slug?: string; label: string }): string {
+  return project.slug ? link(`/projects/${project.slug}`, project.label) : color(project.label, "white");
 }
 
-function aboutMobile(): void {
+function aboutHeader(mobile: boolean): void {
   line(`${color("#", "faint")} ${color("Logan Mesh", "yellow")}`);
-  line(`SWE Intern @ ${color("Bloomberg", "white")}`);
-  line(`Math + CS @ ${color("UF", "orange")}`);
-  line(`Interested in coding, quant finance, mathematics`);
-  line(`${link("mailto:loganmesh91@gmail.com", "email")}  ${link("https://github.com/lmesh91", "github")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin")}`);
+  if (mobile) {
+    line(`SWE Intern @ ${color("Bloomberg", "white")}`);
+    line(`Math + CS @ ${color("UF", "orange")}`);
+    line(`Interested in coding, quant finance, mathematics`);
+    line(`${link("mailto:loganmesh91@gmail.com", "email")}  ${link("https://github.com/lmesh91", "github")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin")}  ${link(RESUME_URL, "resume (pdf)")}`);
+  } else {
+    line(`${color("role", "cyan")}         SWE Intern @ ${color("Bloomberg", "white")} | Math + CS @ ${color("UF", "orange")}`);
+    line(`${color("interests", "cyan")}    Software engineering, quant dev & research, mathematics`);
+    line(`${color("contact", "cyan")}      ${link("mailto:loganmesh91@gmail.com", "loganmesh91@gmail.com")}  ${link("https://github.com/lmesh91", "github.com/lmesh91")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin.com/in/lmesh")}`);
+    line(`${color("resume", "cyan")}       ${link(RESUME_URL, "resume.pdf")}`);
+  }
   line("");
 
   line(`${color("##", "faint")} ${color("Summary", "yellow")}`);
   line("I am a sophomore seeking a math and computer science degree at the University of Florida.");
   line("I love working on interesting problems at the intersection of math, computing, and/or finance.");
   line("");
+}
 
-  line(`${color("##", "faint")} ${color("Education", "yellow")}`);
-  line(`${color("University of Florida", "cyan")}`)
-  line(`Class of 2029, Math + CS double major`);
-  line(`${color("Honors", "cyan")} `)
-  line(`4.0 GPA, Dean's List, President's Honor Roll`);
-  line("");
+function aboutEntry(label: string, text: string, mobile: boolean): void {
+  if (mobile) {
+    line(label);
+    line(text);
+  } else {
+    // Pad using the visible label length, since the label may already contain markup.
+    const visible = label.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&");
+    line(`${label}${" ".repeat(Math.max(2, LABEL_WIDTH - visible.length))}${text}`);
+  }
+}
 
-  line(`${color("##", "faint")} ${color("Experience", "yellow")}`);
-  line(`${color("Bloomberg", "cyan")}`)
-  line(`Software Engineering Intern, New York City`);
-  line("Professional software engineering in a high-throughput financial technology environment.");
-  line("");
-
-  line(`${color("##", "faint")} ${color("Awards", "yellow")}`);
-  line(`${color("Putnam", "cyan")}`)
-  line(`24 / 120, top 14% of participants`);
-  line(`${color("SCUDEM X", "cyan")}`);
-  line(`Outstanding Prize Winner team`);
-  line(`${color("M3 Challenge", "cyan")}`);
-  line(`Semifinalist team, top 2% of 655 US/UK teams`);
-  line("");
+function aboutBody(mobile: boolean): void {
+  for (const section of resumeSections) {
+    line(`${color("##", "faint")} ${color(section.title, "yellow")}`);
+    for (const entry of section.entries) {
+      aboutEntry(color(entry.label, "cyan"), escapeHTML(entry.text), mobile);
+      for (const bullet of entry.bullets ?? []) {
+        line(`${mobile ? "" : " ".repeat(LABEL_WIDTH)}${color("-", "faint")} ${escapeHTML(bullet)}`);
+      }
+    }
+    line("");
+  }
 
   line(`${color("##", "faint")} ${color("Projects", "yellow")}`);
-  line(`${link("/projects/leantex", "LeanTeX")}`);
-  line(`Convert Lean 4 proofs to natural language.`);
+  for (const project of resumeProjects) {
+    aboutEntry(projectLabel(project), escapeHTML(project.text), mobile);
+  }
   line("");
 
-  line(`${color("See more:", "green")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
+  line(`${color("##", "faint")} ${color("Skills", "yellow")}`);
+  for (const [label, text] of resumeSkills) {
+    aboutEntry(color(label, "cyan"), escapeHTML(text), mobile);
+  }
+  line("");
+
+  line(`${color("See more:", "green")}  ${cmdButton("resume")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
+}
+
+function about(): void {
+  const mobile = isMobileTerminal();
+  aboutHeader(mobile);
+  aboutBody(mobile);
+}
+
+function resume(): void {
+  line(`Opening ${link(RESUME_URL, "resume.pdf")}...`, "dim");
+  window.location.assign(RESUME_URL);
 }
 
 function projects(): void {
@@ -368,6 +440,7 @@ function contact(): void {
   line(`email:     ${link("mailto:loganmesh91@gmail.com", "loganmesh91@gmail.com")}`);
   line(`github:    ${link("https://github.com/lmesh91", "github.com/lmesh91")}`);
   line(`linkedin:  ${link("https://www.linkedin.com/in/lmesh/", "linkedin.com/in/lmesh")}`);
+  line(`resume:    ${link(RESUME_URL, "resume.pdf")}`);
 }
 
 function unknown(cmd: string): void {
@@ -397,6 +470,9 @@ function executeCommand(raw: string): void {
     case "about":
       about();
       break;
+    case "resume":
+      resume();
+      return;
     case "projects":
       projects();
       break;

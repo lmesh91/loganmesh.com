@@ -103,3 +103,13 @@ Replace all placeholder project/post content. Keep `SITE_PUBLIC_READY=false` unt
 ## Future Notes Collection
 
 A notes collection is not implemented. Add one later only if the site needs it.
+
+## Resume
+
+The resume source is `resume/resume.tex` (web version, without a phone number). Rebuild the PDF after editing it, then copy it into `public/` so it is served at `/resume.pdf`:
+
+```sh
+pdflatex -output-directory /tmp resume/resume.tex && cp /tmp/resume.pdf public/resume.pdf
+```
+
+The `about` command in `src/scripts/terminal.ts` mirrors the resume, so update `resumeSections` there too.
