@@ -194,6 +194,7 @@ function renderCommandPalette(): void {
     [
       cmdButton("help"),
       cmdButton("about"),
+      cmdButton("resume"),
       cmdButton("projects"),
       cmdButton("blog"),
       cmdButton("contact"),
@@ -210,6 +211,7 @@ function help(): void {
   const rows = [
     ["help", "show this command list"],
     ["about", "print a message about myself"],
+    ["resume", "open my resume (PDF)"],
     ["projects", "list project entries"],
     ["blog", "list blog post entries"],
     ["open [slug]", "open a project or blog page"],
@@ -235,6 +237,13 @@ function help(): void {
   scrollBottom();
 }
 
+const RESUME_URL = "/resume.pdf";
+
+function resume(): void {
+  line(`Opening ${link(RESUME_URL, "resume.pdf")}...`, "dim");
+  window.location.assign(RESUME_URL);
+}
+
 function about(): void {
   if (isMobileTerminal()) {
     aboutMobile();
@@ -244,7 +253,7 @@ function about(): void {
   line(`${color("#", "faint")} ${color("Logan Mesh", "yellow")}`);
   line(`${color("role", "cyan")}         SWE Intern @ ${color("Bloomberg", "white")} | Math + CS @ ${color("UF", "orange")}`);
   line(`${color("interests", "cyan")}    Software engineering, quant dev & research, mathematics`);
-  line(`${color("contact", "cyan")}      ${link("mailto:loganmesh91@gmail.com", "loganmesh91@gmail.com")}  ${link("https://github.com/lmesh91", "github.com/lmesh91")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin.com/in/lmesh")}`);
+  line(`${color("contact", "cyan")}      ${link("mailto:loganmesh91@gmail.com", "loganmesh91@gmail.com")}  ${link("https://github.com/lmesh91", "github.com/lmesh91")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin.com/in/lmesh")}  ${link(RESUME_URL, "resume.pdf")}`);
   line("");
 
   line(`${color("##", "faint")} ${color("Summary", "yellow")}`);
@@ -269,7 +278,7 @@ function about(): void {
   line("");
 
   line(`${color("##", "faint")} ${color("Projects", "yellow")}`);
-  line(`${link("/projects/leantex", "LeanTeX")}                Convert proofs written in Lean 4 to natural language.`);
+  line(`${link("/projects/distill", "Distill")}                Learn to write proofs in Lean, with your code translated into English.`);
   line("");
 
   line(`${color("See more:", "green")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
@@ -280,7 +289,7 @@ function aboutMobile(): void {
   line(`SWE Intern @ ${color("Bloomberg", "white")}`);
   line(`Math + CS @ ${color("UF", "orange")}`);
   line(`Interested in coding, quant finance, mathematics`);
-  line(`${link("mailto:loganmesh91@gmail.com", "email")}  ${link("https://github.com/lmesh91", "github")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin")}`);
+  line(`${link("mailto:loganmesh91@gmail.com", "email")}  ${link("https://github.com/lmesh91", "github")}  ${link("https://www.linkedin.com/in/lmesh/", "linkedin")}  ${link(RESUME_URL, "resume")}`);
   line("");
 
   line(`${color("##", "faint")} ${color("Summary", "yellow")}`);
@@ -311,8 +320,8 @@ function aboutMobile(): void {
   line("");
 
   line(`${color("##", "faint")} ${color("Projects", "yellow")}`);
-  line(`${link("/projects/leantex", "LeanTeX")}`);
-  line(`Convert Lean 4 proofs to natural language.`);
+  line(`${link("/projects/distill", "Distill")}`);
+  line(`Learn Lean proofs, translated into English.`);
   line("");
 
   line(`${color("See more:", "green")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
@@ -368,6 +377,7 @@ function contact(): void {
   line(`email:     ${link("mailto:loganmesh91@gmail.com", "loganmesh91@gmail.com")}`);
   line(`github:    ${link("https://github.com/lmesh91", "github.com/lmesh91")}`);
   line(`linkedin:  ${link("https://www.linkedin.com/in/lmesh/", "linkedin.com/in/lmesh")}`);
+  line(`resume:    ${link(RESUME_URL, "resume.pdf")}`);
 }
 
 function unknown(cmd: string): void {
@@ -397,6 +407,9 @@ function executeCommand(raw: string): void {
     case "about":
       about();
       break;
+    case "resume":
+      resume();
+      return;
     case "projects":
       projects();
       break;
