@@ -112,4 +112,3 @@ The resume source is `resume/resume.tex` (web version, without a phone number). 
 pdflatex -output-directory /tmp resume/resume.tex && cp /tmp/resume.pdf public/resume.pdf
 ```
 
-The `about` command in `src/scripts/terminal.ts` mirrors the resume, so update `resumeSections` there too.
