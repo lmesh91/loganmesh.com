@@ -278,7 +278,7 @@ function about(): void {
   line("");
 
   line(`${color("##", "faint")} ${color("Projects", "yellow")}`);
-  line(`${link("/projects/distill", "Distill")}                Learn to write proofs in Lean, with your code translated into English.`);
+  line(`${link("/projects/distill", "Distill")}                Write formal proofs in natural language, checked by Lean.`);
   line("");
 
   line(`${color("See more:", "green")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
@@ -321,7 +321,7 @@ function aboutMobile(): void {
 
   line(`${color("##", "faint")} ${color("Projects", "yellow")}`);
   line(`${link("/projects/distill", "Distill")}`);
-  line(`Learn Lean proofs, translated into English.`);
+  line(`Write formal proofs in natural language, checked by Lean.`);
   line("");
 
   line(`${color("See more:", "green")}  ${cmdButton("projects")}  ${cmdButton("blog")}  ${cmdButton("contact")}`);
